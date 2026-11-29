@@ -19,6 +19,8 @@ input{width:100%;padding:12px;margin:8px 0;border:1px solid #334155;border-radiu
 .bigstar.active{color:#facc15}
 .star{cursor:pointer;font-size:22px;color:#64748b}
 .star.active{color:#facc15}
+.profile-card{background:#334155;padding:12px;border-radius:10px;margin:10px 0;text-align:left;cursor:pointer}
+.profile-card:hover{background:#3b4a63}
 </style>
 </head>
 <body>
@@ -26,7 +28,8 @@ input{width:100%;padding:12px;margin:8px 0;border:1px solid #334155;border-radiu
 <h1 style="color:#38bdf8;">AS Vault Note</h1>
 <p>Akshay B V Bananki</p>
 <p>Your Notes, Safe & Secure</p>
-<button class="btn" onclick="showPage('page2')">Download App</button>
+<button class="btn" onclick="showPage('page2')">Download App / Login</button>
+<button class="btn" style="background:#8b5cf6" onclick="showPage('pageProfiles'); renderProfiles()">👥 View All Users / Profiles</button>
 <div class="rate-box">
 <h3 style="color:#38bdf8;">Rate AS Vault Note</h3>
 <div id="appStars">
@@ -37,10 +40,27 @@ input{width:100%;padding:12px;margin:8px 0;border:1px solid #334155;border-radiu
 <span class="bigstar" onclick="rateApp(5)">★</span>
 </div>
 <p id="appRateMsg" style="color:#4ade80"></p>
+<input id="raterName" placeholder="Your Name / User ID (for rating)">
 <input id="feedback" placeholder="Your feedback (optional)">
 <button class="btn" onclick="saveFeedback()">Submit Feedback</button>
 <button class="btn" style="background:#10b981" onclick="shareApp()">Share App</button>
 <p id="avgRating" style="color:#facc15"></p>
+<h4 style="color:#38bdf8;text-align:left;">Who Rated:</h4>
+<div id="ratersList" style="text-align:left"></div>
+</div>
+</div>
+<div id="pageProfiles" class="hidden">
+<h1 style="color:#38bdf8;">All Users / Profiles</h1>
+<p style="color:#94a3b8">Everyone can see profiles, but notes are private & password protected</p>
+<div id="profilesList" style="max-width:400px;margin:auto"></div>
+<button class="btn" onclick="showPage('page1')">Back to Home</button>
+</div>
+<div id="pageProfileView" class="hidden">
+<div class="card">
+<h2 style="text-align:center;color:#38bdf8;">Profile</h2>
+<div id="profileDetail"></div>
+<p style="color:#f87171;text-align:center">🔒 Notes are private. Only owner can open with password.</p>
+<button class="btn" onclick="showPage('pageProfiles')">Back to Profiles</button>
 </div>
 </div>
 <div id="page2" class="hidden">
@@ -88,10 +108,14 @@ input{width:100%;padding:12px;margin:8px 0;border:1px solid #334155;border-radiu
 </div>
 <script>
 let tempCode=""; let myRating=0;
-function showPage(id){['page1','page2','pageForgot','page3'].forEach(p=>document.getElementById(p).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+function showPage(id){['page1','page2','pageForgot','page3','pageProfiles','pageProfileView'].forEach(p=>document.getElementById(p).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
 function togglePass(id,el){let inp=document.getElementById(id); if(inp.type==='password'){inp.type='text'; el.innerText='🙈';} else {inp.type='password'; el.innerText='👁️';}}
-function signup(){let uid=document.getElementById('uid').value.trim(), phone=document.getElementById('phone').value.trim(), pass=document.getElementById('pass').value.trim(); if(!uid||!phone||!pass){document.getElementById('msg').innerText='Fill all 3 columns';return;} localStorage.setItem('user_'+uid, JSON.stringify({phone:phone,pass:pass})); document.getElementById('msg').style.color='#4ade80'; document.getElementById('msg').innerText='Account created! Now Login';}
+function getUsers(){ return JSON.parse(localStorage.getItem('all_users')||'[]'); }
+function saveUsers(u){ localStorage.setItem('all_users', JSON.stringify(u)); }
+function signup(){let uid=document.getElementById('uid').value.trim(), phone=document.getElementById('phone').value.trim(), pass=document.getElementById('pass').value.trim(); if(!uid||!phone||!pass){document.getElementById('msg').innerText='Fill all 3 columns';return;} localStorage.setItem('user_'+uid, JSON.stringify({phone:phone,pass:pass})); let users=getUsers(); if(!users.find(u=>u.uid===uid)){ users.push({uid:uid, phone:phone, joined:new Date().toLocaleDateString()}); saveUsers(users); } document.getElementById('msg').style.color='#4ade80'; document.getElementById('msg').innerText='Account created! Now Login';}
 function login(){let uid=document.getElementById('uid').value.trim(), pass=document.getElementById('pass').value.trim(); let saved=JSON.parse(localStorage.getItem('user_'+uid)||'null'); if(saved && saved.pass===pass){ localStorage.setItem('loggedIn',uid); document.getElementById('welcome').innerText=uid; showPage('page3'); renderNotes(); } else document.getElementById('msg').innerText='Wrong User ID or Password';}
+function renderProfiles(){let users=getUsers(); let ratings=JSON.parse(localStorage.getItem('app_ratings')||'[]'); document.getElementById('profilesList').innerHTML = users.length ? users.map(u=>{ let r=ratings.find(x=>x.name===u.uid); return `<div class="profile-card" onclick="viewProfile('${u.uid}')"><b>👤 ${u.uid}</b><br>📞 ${u.phone}<br>📅 Joined: ${u.joined}<br>${r?`⭐ ${r.rating}/5 - ${r.feedback||'No feedback'}`:'⭐ Not rated yet'}</div>`;}).join('') : '<p>No users yet. Create account to appear here.</p>';}
+function viewProfile(uid){let users=getUsers(); let u=users.find(x=>x.uid===uid); let ratings=JSON.parse(localStorage.getItem('app_ratings')||'[]'); let r=ratings.find(x=>x.name===uid); document.getElementById('profileDetail').innerHTML = `<p><b>User ID:</b> ${u.uid}</p><p><b>Phone:</b> ${u.phone}</p><p><b>Joined:</b> ${u.joined}</p><p><b>Rating:</b> ${r? '⭐ '+r.rating+'/5' : 'Not rated'}</p><p><b>Feedback:</b> ${r? (r.feedback||'No feedback') : '-'}</p>`; showPage('pageProfileView');}
 function sendCode(){let uid=document.getElementById('fuid').value.trim(), phone=document.getElementById('fphone').value.trim(); let saved=JSON.parse(localStorage.getItem('user_'+uid)||'null'); if(!saved || saved.phone!==phone){ document.getElementById('fmsg').style.color='#f87171'; document.getElementById('fmsg').innerText='User ID / Phone not matched'; return; } tempCode=Math.floor(1000+Math.random()*9000).toString(); document.getElementById('fmsg').style.color='#4ade80'; document.getElementById('fmsg').innerText='Demo SMS Code: '+tempCode;}
 function resetPass(){let uid=document.getElementById('fuid').value.trim(), code=document.getElementById('fcode').value.trim(), newpass=document.getElementById('newpass').value.trim(); if(code!==tempCode){ document.getElementById('fmsg').style.color='#f87171'; document.getElementById('fmsg').innerText='Wrong Code'; return; } let saved=JSON.parse(localStorage.getItem('user_'+uid)); saved.pass=newpass; localStorage.setItem('user_'+uid, JSON.stringify(saved)); document.getElementById('fmsg').style.color='#4ade80'; document.getElementById('fmsg').innerText='Password Reset! Go to Login';}
 function logout(){ localStorage.removeItem('loggedIn'); showPage('page1'); }
@@ -102,10 +126,11 @@ function delNote(id){ saveNotes(getNotes().filter(n=>n.id!==id)); renderNotes();
 function rateNote(id,rating){let notes=getNotes(); let note=notes.find(n=>n.id===id); if(note){ note.rating=rating; saveNotes(notes); renderNotes(); }}
 function renderNotes(){let notes=getNotes(); document.getElementById('notes').innerHTML=notes.length?notes.map(n=>{let stars=[1,2,3,4,5].map(s=>`<span class="star ${n.rating>=s?'active':''}" onclick="rateNote(${n.id},${s})">★</span>`).join(''); return `<div class="note"><b>${n.t}</b><p>${n.b}</p>${n.img?`<img src="${n.img}" style="width:100%;border-radius:8px;margin:8px 0">`:''}<div>${stars} <small>(${n.rating||0}/5)</small></div><button class="del" onclick="delNote(${n.id})">Delete</button></div>`;}).join(''):'<p>No notes yet</p>';}
 function rateApp(n){myRating=n; document.querySelectorAll('#appStars .bigstar').forEach((s,i)=>s.classList.toggle('active', i<n)); document.getElementById('appRateMsg').innerText = n>=4 ? 'Thank you! You rated '+n+' stars' : 'Thanks! Tell us how to improve';}
-function saveFeedback(){if(!myRating){ alert('Please tap stars first'); return; } let fb=document.getElementById('feedback').value.trim(); let all=JSON.parse(localStorage.getItem('app_ratings')||'[]'); all.push({rating:myRating, feedback:fb, date:Date.now()}); localStorage.setItem('app_ratings', JSON.stringify(all)); document.getElementById('appRateMsg').innerText='Feedback saved! Thank you'; document.getElementById('feedback').value=''; showAvg();}
+function saveFeedback(){if(!myRating){ alert('Please tap stars first'); return; } let name=document.getElementById('raterName').value.trim() || localStorage.getItem('loggedIn') || 'Anonymous'; let fb=document.getElementById('feedback').value.trim(); let all=JSON.parse(localStorage.getItem('app_ratings')||'[]'); all.push({name:name, rating:myRating, feedback:fb, date:new Date().toLocaleString()}); localStorage.setItem('app_ratings', JSON.stringify(all)); document.getElementById('appRateMsg').innerText='Feedback saved! Thank you '+name; document.getElementById('feedback').value=''; showAvg(); renderRaters();}
 function showAvg(){let all=JSON.parse(localStorage.getItem('app_ratings')||'[]'); if(all.length){let avg=(all.reduce((a,b)=>a+b.rating,0)/all.length).toFixed(1); document.getElementById('avgRating').innerText='⭐ '+avg+' / 5  •  '+all.length+' ratings';}}
+function renderRaters(){let all=JSON.parse(localStorage.getItem('app_ratings')||'[]'); document.getElementById('ratersList').innerHTML = all.length ? all.slice().reverse().map(r=>`<div style="background:#334155;padding:8px;border-radius:8px;margin:6px 0"><b>${r.name}</b> ⭐ ${r.rating}/5<br><small>${r.feedback||''} • ${r.date}</small></div>`).join('') : '<p style="color:#94a3b8">No ratings yet</p>';}
 function shareApp(){let text='Try AS Vault Note - Your Notes, Safe & Secure! https://akshaybvbananki.github.io/asvaultnote/'; if(navigator.share){ navigator.share({title:'AS Vault Note', text:text}); } else { navigator.clipboard.writeText(text); alert('Link copied! Share on WhatsApp'); }}
-showAvg();
+showAvg(); renderRaters();
 let logged=localStorage.getItem('loggedIn'); if(logged){ document.getElementById('welcome').innerText=logged; showPage('page3'); renderNotes(); }
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
 </script>

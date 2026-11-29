@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>A.S Vault Note</title>
+<title>AS Vault Note</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.json">
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 body{font-family:sans-serif;text-align:center;padding:20px;background:#0f172a;color:#fff;margin:0}
 .btn{background:#2563eb;color:white;padding:12px 24px;border-radius:8px;border:none;cursor:pointer;font-size:16px;width:100%;margin:6px 0}
@@ -24,28 +23,25 @@ input,select,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #334
 .profile-card{background:#334155;padding:12px;border-radius:10px;margin:10px 0;text-align:left;cursor:pointer}
 .folder-btn{background:#334155;color:#fff;border:none;padding:8px 12px;border-radius:20px;margin:4px;cursor:pointer}
 .folder-btn.active{background:#2563eb}
-.theme-btn{background:#334155;color:#fff;border:none;padding:6px 10px;border-radius:6px;margin:2px;cursor:pointer}
 </style>
 </head>
 <body>
 <div id="lockScreen" style="position:fixed;top:0;left:0;width:100%;height:100%;background:#0f172a;z-index:9999;display:none;flex-direction:column;justify-content:center;align-items:center">
 <h2 style="color:#38bdf8;">🔒 AS Vault Locked</h2>
-<p>Enter App PIN or Use Biometry</p>
+<p>Enter PIN</p>
 <input id="appPin" type="password" placeholder="Enter PIN" style="width:200px;text-align:center;font-size:20px">
 <button class="btn" style="width:200px" onclick="unlockApp()">Unlock with PIN</button>
-<button class="btn" style="width:200px;background:#10b981" onclick="unlockWithFingerprint()">👆 Fingerprint / Face ID</button>
+<button class="btn" style="width:200px;background:#10b981" onclick="unlockBio()">👆 Fingerprint / Face</button>
 <p id="lockMsg" style="color:#f87171"></p>
 </div>
 <div id="page1">
 <h1 style="color:#38bdf8;">AS Vault Note</h1>
 <p>Akshay B V Bananki</p>
 <button class="btn" onclick="showPage('page2')">Download App / Login</button>
-<button class="btn" style="background:#8b5cf6" onclick="showPage('pageProfiles'); renderProfiles()">View All Users</button>
+<button class="btn" style="background:#8b5cf6" onclick="showPage('pageProfiles');renderProfiles()">View All Users</button>
 <div class="rate-box">
 <h3 style="color:#38bdf8;">Rate AS Vault Note</h3>
-<div id="appStars">
-<span class="bigstar" onclick="rateApp(1)">★</span><span class="bigstar" onclick="rateApp(2)">★</span><span class="bigstar" onclick="rateApp(3)">★</span><span class="bigstar" onclick="rateApp(4)">★</span><span class="bigstar" onclick="rateApp(5)">★</span>
-</div>
+<div id="appStars"><span class="bigstar" onclick="rateApp(1)">★</span><span class="bigstar" onclick="rateApp(2)">★</span><span class="bigstar" onclick="rateApp(3)">★</span><span class="bigstar" onclick="rateApp(4)">★</span><span class="bigstar" onclick="rateApp(5)">★</span></div>
 <p id="appRateMsg" style="color:#4ade80"></p>
 <input id="raterName" placeholder="Your Name"><input id="feedback" placeholder="Your feedback">
 <button class="btn" onclick="saveFeedback()">Submit Feedback</button>
@@ -54,37 +50,62 @@ input,select,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #334
 </div>
 </div>
 <div id="pageProfiles" class="hidden"><h1 style="color:#38bdf8;">All Users</h1><div id="profilesList" style="max-width:400px;margin:auto"></div><button class="btn" onclick="showPage('page1')">Back</button></div>
-<div id="pageProfileView" class="hidden"><div class="card"><h2 style="text-align:center;color:#38bdf8;">Profile</h2><div id="profileDetail"></div><p style="color:#f87171;text-align:center">Notes are private</p><button class="btn" onclick="showPage('pageProfiles')">Back</button></div></div>
-<div id="page2" class="hidden"><div class="card"><h2 style="text-align:center;color:#38bdf8;">Login / Signup</h2><input id="uid" placeholder="User ID"><input id="phone" placeholder="Phone (private)"><div class="pass-wrap"><input id="pass" type="password" placeholder="Password"><span class="eye" onclick="togglePass('pass',this)">👁️</span></div><button class="btn" onclick="signup()">Create Account</button><button class="btn" style="background:#10b981" onclick="login()">Login</button><p id="msg" style="color:#f87171;text-align:center"></p><button onclick="showPage('page1')" style="background:none;border:none;color:#38bdf8;cursor:pointer;width:100%">Back</button></div></div>
+<div id="pageProfileView" class="hidden"><div class="card"><h2 style="text-align:center;color:#38bdf8;">Profile</h2><div id="profileDetail"></div><button class="btn" onclick="showPage('pageProfiles')">Back</button></div></div>
+<div id="page2" class="hidden"><div class="card"><h2 style="text-align:center;color:#38bdf8;">Login / Signup</h2><input id="uid" placeholder="User ID"><input id="phone" placeholder="Phone"><div class="pass-wrap"><input id="pass" type="password" placeholder="Password"><span class="eye" onclick="togglePass('pass',this)">👁️</span></div><button class="btn" onclick="signup()">Create Account</button><button class="btn" style="background:#10b981" onclick="login()">Login</button><p id="msg" style="color:#f87171;text-align:center"></p><button onclick="showPage('page1')" style="background:none;border:none;color:#38bdf8;cursor:pointer;width:100%">Back</button></div></div>
 <div id="page3" class="hidden">
 <h1 style="color:#38bdf8;">AS Vault Note</h1>
 <p>Welcome, <b id="welcome"></b> | <button onclick="logout()" style="background:none;border:none;color:#f87171;cursor:pointer">Logout</button> | <button onclick="changePin()" style="background:none;border:none;color:#facc15;cursor:pointer">Change PIN</button></p>
 <div class="card">
-<div><button class="theme-btn" onclick="setTheme('#0f172a')">🌙 Dark</button><button class="theme-btn" onclick="setTheme('#1e293b')">💙 Blue</button><button class="theme-btn" onclick="setTheme('#111827')">🖤 Black</button><button class="theme-btn" onclick="setTheme('#3b0764')">💜 Purple</button></div>
 <input id="searchBox" placeholder="🔍 Search notes..." oninput="renderNotes()">
-<div><button class="folder-btn active" onclick="setFolder('All',this)">All</button><button class="folder-btn" onclick="setFolder('Work',this)">Work</button><button class="folder-btn" onclick="setFolder('Personal',this)">Personal</button><button class="folder-btn" onclick="setFolder('Secret',this)">🔐 Secret Vault</button><button class="folder-btn" onclick="setFolder('Favorite',this)">⭐ Favorite</button></div>
+<div><button class="folder-btn active" onclick="setFolder('All',this)">All</button><button class="folder-btn" onclick="setFolder('Work',this)">Work</button><button class="folder-btn" onclick="setFolder('Personal',this)">Personal</button><button class="folder-btn" onclick="setFolder('Secret',this)">🔐 Secret</button><button class="folder-btn" onclick="setFolder('Favorite',this)">⭐ Favorite</button></div>
 <input id="ntitle" placeholder="Note title"><textarea id="nbody" placeholder="Write note"></textarea>
 <select id="nfolder"><option>Work</option><option>Personal</option><option>Secret</option></select>
-<select id="nmood"><option>😊 Happy</option><option>😐 Calm</option><option>😢 Sad</option><option>😡 Angry</option><option>😴 Tired</option></select>
-<input type="datetime-local" id="nremind" style="margin:8px 0">
+<select id="nmood"><option>😊 Happy</option><option>😐 Calm</option><option>😢 Sad</option><option>😡 Angry</option></select>
 <button class="btn" style="background:#8b5cf6" onclick="startVoice()">🎤 Voice Note</button>
-<button class="btn" style="background:#f59e0b" onclick="document.getElementById('nphoto').click()">📸 Scan / Photo (OCR)</button>
-<input type="file" id="nphoto" accept="image/*" style="display:none" onchange="handlePhotoOCR(event)">
-<button class="btn" onclick="addNote()">+ Add Note (Encrypted)</button>
-<button class="btn" style="background:#10b981" onclick="exportNotes()">💾 Backup / Export</button>
+<button class="btn" style="background:#f59e0b" onclick="document.getElementById('nphoto').click()">📸 Photo Note</button>
+<input type="file" id="nphoto" accept="image/*" style="display:none" onchange="handlePhoto(event)">
+<button class="btn" onclick="addNote()">+ Add Note</button>
+<button class="btn" style="background:#10b981" onclick="exportNotes()">💾 Backup</button>
 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importNotes(event)">
-<button class="btn" style="background:#f59e0b" onclick="document.getElementById('importFile').click()">📥 Import / Restore</button>
-<p id="ocrMsg" style="color:#4ade80;text-align:center"></p>
+<button class="btn" style="background:#f59e0b" onclick="document.getElementById('importFile').click()">📥 Restore</button>
 </div>
 <div id="notes" style="max-width:400px;margin:auto"></div>
 </div>
 <script>
 let myRating=0, currentFolder='All';
-function showPage(id){document.querySelectorAll('#page1,#page2,#page3,#pageProfiles,#pageProfileView').forEach(p=>p.classList.add('hidden')); document.getElementById(id).classList.remove('hidden');}
-function togglePass(id,el){let i=document.getElementById(id); if(i.type==='password'){i.type='text'; el.innerText='🙈';} else {i.type='password'; el.innerText='👁️';}}
-function checkLock(){let pin=localStorage.getItem('app_pin'); if(!pin){let newPin=prompt("Set App PIN (4-6 digits):"); if(newPin){localStorage.setItem('app_pin',newPin); document.getElementById('lockScreen').style.display='none';}} else {document.getElementById('lockScreen').style.display='flex';}}
-function unlockApp(){let entered=document.getElementById('appPin').value; let saved=localStorage.getItem('app_pin'); if(entered===saved){document.getElementById('lockScreen').style.display='none';} else {document.getElementById('lockMsg').innerText='Wrong PIN';}}
-async function unlockWithFingerprint(){try{let challenge=new Uint8Array(32); crypto.getRandomValues(challenge); await navigator.credentials.get({publicKey:{challenge:challenge,timeout:60000,userVerification:'required'}}); document.getElementById('lockScreen').style.display='none';}catch(e){document.getElementById('lockMsg').innerText='Fingerprint not available, use PIN';}}
-function changePin(){let newPin=prompt("New PIN:"); if(newPin) localStorage.setItem('app_pin',newPin); alert("PIN Changed");}
-function setTheme(c){document.body.style.background=c; localStorage.setItem('theme',c);}
-function encryptText(t){let key=localStorage.getItem('app_pin')||'1234'; return btoa(unescape(encodeURIComponent(t.split('').map((c,i)=>String.fromCharCode(c.charCodeAt(0)^key.charCodeAt(i%
+function showPage(id){document.querySelectorAll('#page1,#page2,#page3,#pageProfiles,#pageProfileView').forEach(p=>p.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');}
+function togglePass(id,el){let i=document.getElementById(id);if(i.type==='password'){i.type='text';el.innerText='🙈';}else{i.type='password';el.innerText='👁️';}}
+function checkLock(){let pin=localStorage.getItem('app_pin');if(!pin){let n=prompt("Set App PIN (4-6 digits):");if(n){localStorage.setItem('app_pin',n);document.getElementById('lockScreen').style.display='none';}}else{document.getElementById('lockScreen').style.display='flex';}}
+function unlockApp(){let e=document.getElementById('appPin').value;let s=localStorage.getItem('app_pin');if(e===s){document.getElementById('lockScreen').style.display='none';}else{document.getElementById('lockMsg').innerText='Wrong PIN';}}
+async function unlockBio(){try{let c=new Uint8Array(32);crypto.getRandomValues(c);await navigator.credentials.get({publicKey:{challenge:c,timeout:60000,userVerification:'required'}});document.getElementById('lockScreen').style.display='none';}catch(e){document.getElementById('lockMsg').innerText='Use PIN instead';}}
+function changePin(){let n=prompt("New PIN:");if(n)localStorage.setItem('app_pin',n);alert("PIN Changed");}
+function startVoice(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert('Voice not supported in this browser');return;}let r=new SR();r.lang='en-IN';r.onresult=function(e){document.getElementById('nbody').value+=e.results[0][0].transcript;};r.start();}
+function handlePhoto(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(){window._photo=r.result;alert('Photo attached! Now Add Note');};r.readAsDataURL(f);}
+function getUsers(){try{return JSON.parse(localStorage.getItem('all_users')||'[]');}catch(e){return[];}}
+function saveUsers(u){localStorage.setItem('all_users',JSON.stringify(u));}
+function signup(){let uid=document.getElementById('uid').value.trim(),phone=document.getElementById('phone').value.trim(),pass=document.getElementById('pass').value.trim();if(!uid||!phone||!pass){document.getElementById('msg').innerText='Fill all';return;}localStorage.setItem('user_'+uid,JSON.stringify({phone:phone,pass:pass}));let users=getUsers();if(!users.find(u=>u.uid===uid)){users.push({uid:uid,joined:new Date().toLocaleDateString()});saveUsers(users);}document.getElementById('msg').style.color='#4ade80';document.getElementById('msg').innerText='Created! Now Login';}
+function login(){let uid=document.getElementById('uid').value.trim(),pass=document.getElementById('pass').value.trim();let saved=JSON.parse(localStorage.getItem('user_'+uid)||'null');if(saved&&saved.pass===pass){localStorage.setItem('loggedIn',uid);document.getElementById('welcome').innerText=uid;showPage('page3');renderNotes();}else{document.getElementById('msg').innerText='Wrong ID or Password';}}
+function renderProfiles(){let users=getUsers();let ratings=[];try{ratings=JSON.parse(localStorage.getItem('app_ratings')||'[]');}catch(e){}let html='';if(users.length===0){html='<p>No users yet</p>';}else{users.forEach(function(u){let r=ratings.find(function(x){return x.name===u.uid;});let rText=r?('⭐ '+r.rating+'/5 - '+(r.feedback||'')+' • '+r.date):'⭐ Not rated yet';html+='<div class="profile-card" onclick="viewProfileByName(\''+u.uid.replace(/'/g,"\\'")+'\')"><b>👤 '+u.uid+'</b><br>📅 '+u.joined+'<br>'+rText+'</div>';});}document.getElementById('profilesList').innerHTML=html;}
+function viewProfileByName(uid){let users=getUsers();let u=users.find(function(x){return x.uid===uid;});if(!u)return;let ratings=[];try{ratings=JSON.parse(localStorage.getItem('app_ratings')||'[]');}catch(e){}let r=ratings.find(function(x){return x.name===uid;});document.getElementById('profileDetail').innerHTML='<p><b>Name:</b> '+u.uid+'</p><p><b>Joined:</b> '+u.joined+'</p><p><b>Rating:</b> '+(r?('⭐ '+r.rating+'/5'):'Not rated')+'</p><p><b>Feedback:</b> '+(r?(r.feedback||'No feedback'):'-')+'</p>';showPage('pageProfileView');}
+function logout(){localStorage.removeItem('loggedIn');showPage('page1');}
+function getNotes(){try{return JSON.parse(localStorage.getItem('notes_'+localStorage.getItem('loggedIn'))||'[]');}catch(e){return[];}}
+function saveNotes(n){localStorage.setItem('notes_'+localStorage.getItem('loggedIn'),JSON.stringify(n));}
+function setFolder(f,el){if(f==='Secret'){let p=prompt("Enter Secret PIN:");if(p!==localStorage.getItem('app_pin')){alert('Wrong PIN');return;}}currentFolder=f;document.querySelectorAll('.folder-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderNotes();}
+function addNote(){let t=document.getElementById('ntitle').value.trim(),b=document.getElementById('nbody').value.trim(),folder=document.getElementById('nfolder').value,mood=document.getElementById('nmood').value;if(!t&&!b&&!window._photo)return;let notes=getNotes();notes.unshift({id:Date.now(),t:t||'Untitled',b:b,img:window._photo||'',rating:0,folder:folder,fav:false,mood:mood});saveNotes(notes);document.getElementById('ntitle').value='';document.getElementById('nbody').value='';window._photo='';document.getElementById('nphoto').value='';renderNotes();}
+function delNote(id){saveNotes(getNotes().filter(function(n){return n.id!==id;}));renderNotes();}
+function rateNote(id,rating){let notes=getNotes();let note=notes.find(function(n){return n.id===id;});if(note){note.rating=rating;saveNotes(notes);renderNotes();}}
+function toggleFav(id){let notes=getNotes();let note=notes.find(function(n){return n.id===id;});if(note){note.fav=!note.fav;saveNotes(notes);renderNotes();}}
+function renderNotes(){let notes=getNotes();let search=document.getElementById('searchBox').value.toLowerCase();let filtered=notes.filter(function(n){let mf=currentFolder==='All'||n.folder===currentFolder||(currentFolder==='Favorite'&&n.fav);let ms=!search||(n.t+' '+n.b).toLowerCase().includes(search);return mf&&ms;});let html='';if(filtered.length===0){html='<p>No notes</p>';}else{filtered.forEach(function(n){let stars='';for(let s=1;s<=5;s++){stars+='<span class="star '+(n.rating>=s?'active':'')+'" onclick="rateNote('+n.id+','+s+')">★</span>';}html+='<div class="note"><b>'+n.t+'</b> <small>['+(n.folder||'Work')+'] '+(n.mood||'')+'</small><p>'+n.b+'</p>'+(n.img?('<img src="'+n.img+'" style="width:100%;border-radius:8px;margin:8px 0">'):'')+'<div>'+stars+'</div><button class="del" onclick="delNote('+n.id+')">Delete</button><button class="fav" onclick="toggleFav('+n.id+')">'+(n.fav?'⭐ Favorited':'☆ Favorite')+'</button></div>';});}document.getElementById('notes').innerHTML=html;}
+function exportNotes(){let notes=getNotes();let blob=new Blob([JSON.stringify(notes)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='asvault_backup.json';a.click();alert('Backup downloaded!');}
+function importNotes(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(){try{let n=JSON.parse(r.result);saveNotes(n);renderNotes();alert('Restored!');}catch(err){alert('Invalid file');}};r.readAsText(f);}
+function rateApp(n){myRating=n;let stars=document.querySelectorAll('#appStars .bigstar');stars.forEach(function(s,i){s.classList.toggle('active',i<n);});document.getElementById('appRateMsg').innerText='You rated '+n+' stars';}
+function saveFeedback(){if(!myRating){alert('Tap stars first');return;}let name=document.getElementById('raterName').value.trim()||localStorage.getItem('loggedIn')||'Anonymous';let fb=document.getElementById('feedback').value.trim();let all=[];try{all=JSON.parse(localStorage.getItem('app_ratings')||'[]');}catch(e){}all.push({name:name,rating:myRating,feedback:fb,date:new Date().toLocaleString()});localStorage.setItem('app_ratings',JSON.stringify(all));document.getElementById('appRateMsg').innerText='Saved! Thank you '+name;document.getElementById('feedback').value='';showAvg();renderRaters();}
+function showAvg(){let all=[];try{all=JSON.parse(localStorage.getItem('app_ratings')||'[]');}catch(e){}if(all.length){let avg=(all.reduce(function(a,b){return a+b.rating;},0)/all.length).toFixed(1);document.getElementById('avgRating').innerText='⭐ '+avg+' / 5 • '+all.length+' ratings';}}
+function renderRaters(){let all=[];try{all=JSON.parse(localStorage.getItem('app_ratings')||'[]');}catch(e){}let html='';if(all.length===0){html='<p style="color:#94a3b8">No ratings yet</p>';}else{all.slice().reverse().forEach(function(r){html+='<div style="background:#334155;padding:8px;border-radius:8px;margin:6px 0"><b>'+r.name+'</b> ⭐ '+r.rating+'/5<br><small>'+(r.feedback||'')+' • '+r.date+'</small></div>';});}document.getElementById('ratersList').innerHTML=html;}
+function shareApp(){let text='Try AS Vault Note! https://akshaybvbananki.github.io/asvaultnote1/';if(navigator.share){navigator.share({title:'AS Vault Note',text:text});}else{navigator.clipboard.writeText(text);alert('Link copied!');}}
+showAvg();renderRaters();checkLock();
+let logged=localStorage.getItem('loggedIn');if(logged){document.getElementById('welcome').innerText=logged;showPage('page3');renderNotes();}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+</script>
+</body>
+</html>
